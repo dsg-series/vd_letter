@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♡</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #c0392b;
+    --red-dark: #922b21;
+    --cream: #fdf6f0;
+  }
+
+  body {
+    background: var(--red);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    overflow: hidden;
+    cursor: default;
+    perspective: 1200px;
+  }
+
+  /* grain */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* petals */
+  .petal {
+    position: fixed;
+    background: rgba(255,255,255,0.07);
+    animation: drift linear infinite;
+    pointer-events: none; z-index: 0;
+  }
+  @keyframes drift {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── stage ── */
+  .stage {
+    position: relative;
+    z-index: 1;
+    width: 220px;
+    height: 340px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .hint {
+    position: absolute;
+    top: -44px; left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    font-weight: 300; font-style: italic;
+    transition: opacity 0.8s;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* ── static envelope ── */
+  .envelope {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 220px; height: 160px;
+    cursor: pointer;
+    z-index: 3;
+    transition: filter 0.3s;
+  }
+  .envelope:not(.done):hover {
+    filter: brightness(1.04);
+  }
+  .envelope svg {
+    width: 100%; height: 100%;
+    filter: drop-shadow(0 12px 40px rgba(0,0,0,0.38));
+  }
+  .env-body        { fill: var(--cream); }
+  .env-fold-l      { fill: #e0c8bc; }
+  .env-fold-r      { fill: #d8bfb2; }
+  .env-fold-b      { fill: #e8d5ca; }
+  .env-flap        { fill: var(--cream); transform-origin: 50% 0%; }
+
+  .seal {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px; height: 30px;
+    background: var(--red-dark);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    pointer-events: none;
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  /* ── letter flip card ── */
+  .letter-card {
+    position: absolute;
+    /* starts tucked inside envelope */
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(0px) rotateX(0deg);
+    transform-origin: bottom center;
+    transform-style: preserve-3d;
+    width: 160px;
+    height: 280px;
+    z-index: 2; /* behind envelope flap initially */
+    pointer-events: none;
+  }
+
+  .letter-face {
+    position: absolute; inset: 0;
+    border-radius: 3px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* BACK of letter — plain cream, shows while rising */
+  .letter-back {
+    background: #f0e2d8;
+    transform: rotateY(0deg);
+    box-shadow: 0 6px 30px rgba(0,0,0,0.22);
+    /* subtle paper lines */
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 22px,
+      rgba(180,130,110,0.12) 22px,
+      rgba(180,130,110,0.12) 23px
+    );
+    background-position: 0 36px;
+  }
+
+  /* FRONT of letter — the poem side */
+  .letter-front {
+    background: var(--cream);
+    transform: rotateY(180deg);
+    box-shadow: 0 6px 30px rgba(0,0,0,0.22);
+    padding: 22px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .letter-heart {
+    font-size: 18px;
+    margin-bottom: 10px;
+    display: block;
+    text-align: center;
+  }
+
+  .poem {
+    color: var(--red-dark);
+    font-size: 14.5px;
+    line-height: 1.9;
+    text-align: center;
+    font-style: italic;
+    font-weight: 300;
+    width: 100%;
+  }
+
+  .poem .stanza {
+    margin-bottom: 10px;
+  }
+  .poem .stanza:last-child { margin-bottom: 0; }
+
+  .letter-sig {
+    display: block;
+    margin-top: 12px;
+    text-align: right;
+    width: 100%;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: #b8766a;
+    font-style: normal;
+  }
+
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    15% { transform: scale(1.25); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.14); }
+    60% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <p class="hint" id="hint">open me</p>
+
+  <!-- Letter card (back then flips to front) -->
+  <div class="letter-card" id="letterCard">
+    <div class="letter-face letter-back"></div>
+    <div class="letter-face letter-front">
+      <span class="letter-heart" id="lheart">♡</span>
+      <div class="poem">
+        Roses are red,<br>
+        violets are blue,<br>
+        of all the hearts in the world,<br>
+        I chose you.
+      </div>
+      <span class="letter-sig">— with love (and condolences)</span>
+    </div>
+  </div>
+
+  <!-- Static envelope (always on top until flap opens) -->
+  <div class="envelope" id="envelope">
+    <svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg">
+      <rect class="env-body" x="0" y="0" width="220" height="160" rx="3"/>
+      <polygon class="env-fold-l" points="0,0 0,160 110,88"/>
+      <polygon class="env-fold-r" points="220,0 220,160 110,88"/>
+      <polygon class="env-fold-b" points="0,160 220,160 110,88"/>
+      <polygon class="env-flap" id="flap" points="0,0 220,0 110,80"/>
+    </svg>
+    <div class="seal" id="seal">♡</div>
+  </div>
+</div>
+
+<script>
+  // Petals
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const s = 4 + Math.random() * 10;
+    p.style.cssText = `width:${s}px;height:${s}px;border-radius:${Math.random()>.5?'50% 0 50% 0':'50%'};left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation-duration:${9+Math.random()*14}s;animation-delay:${-Math.random()*14}s;opacity:${0.04+Math.random()*0.08}`;
+    document.body.appendChild(p);
+  }
+
+  const envelope  = document.getElementById('envelope');
+  const hint      = document.getElementById('hint');
+  const letterCard = document.getElementById('letterCard');
+  const lheart    = document.getElementById('lheart');
+  const flap      = document.getElementById('flap');
+  const seal      = document.getElementById('seal');
+  let opened = false;
+
+  // Easing helpers
+  const easeInOut = t => t<0.5 ? 2*t*t : -1+(4-2*t)*t;
+  const easeOut3  = t => 1 - Math.pow(1-t, 3);
+  const spring    = t => {
+    if (t===0) return 0; if (t===1) return 1;
+    const c4 = (2*Math.PI)/4.5;
+    return Math.pow(2,-9*t)*Math.sin((t*10-0.75)*c4)+1;
+  };
+
+  function animate(duration, easeFn, onFrame, onDone) {
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min((now - start) / duration, 1);
+      onFrame(easeFn(t), t);
+      if (t < 1) requestAnimationFrame(frame);
+      else if (onDone) onDone();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  envelope.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    envelope.classList.add('done');
+    hint.style.opacity = '0';
+
+    // Phase 1 — flap opens (800ms)
+    animate(800, easeInOut, (e) => {
+      flap.style.transform = `rotateX(${-e * 180}deg)`;
+    }, () => {
+      // dissolve seal
+      seal.style.opacity = '0';
+      seal.style.transform = 'translate(-50%,-50%) scale(0.3)';
+
+      // Phase 2 — letter rises up, face-back, from inside envelope (1400ms)
+      // push letter card above envelope (z-index)
+      letterCard.style.zIndex = '10';
+
+      animate(1400, easeOut3, (e) => {
+        const translateY = -e * 150; // rise 150px above start
+        const opacity = Math.min(e * 3, 1);
+        letterCard.style.opacity = opacity;
+        letterCard.style.transform = `translateX(-50%) translateY(${translateY}px)`;
+      }, () => {
+
+        // short pause then...
+        setTimeout(() => {
+
+          // Phase 3 — letter flips from back to front (rotateY 0 → 180, 1100ms)
+          animate(1100, easeInOut, (e) => {
+            const deg = e * 180;
+            letterCard.style.transform =
+              `translateX(-50%) translateY(-150px) rotateY(${deg}deg)`;
+          }, () => {
+            // heartbeat
+            lheart.style.animation = 'heartbeat 2s ease-in-out infinite';
+          });
+
+        }, 350);
+      });
+    });
+  });
+</script>
+</body>
+</html>
